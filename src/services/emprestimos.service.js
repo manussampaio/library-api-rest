@@ -1,4 +1,5 @@
-import * as model from "../models/livros.model.js";
+//src/services/emprestimos.service.js
+import * as model from "../models/emprestimos.model.js";
 
 export class ErroDeValidacao extends Error {
   constructor(mensagem) {
@@ -11,21 +12,38 @@ export class ErroDeValidacao extends Error {
 function paraFormatoDaApi(documento) {
   return {
     id: documento._id.toHexString(),
-    titulo: documento.titulo,
-    concluida: documento.concluida,
+    dataEmprestimo: documento.dataEmprestimo,
+    dataDevolucao: documento.dataDevolucao,
+    livro: documento.livro,
+    leitor: documento.leitor
   };
 }
 
 export async function listar() {
-  const documentos = await model.buscarTodas();
-  return documentos.map(paraFormatoDaApi);
+  const emprestimos = await model.buscarTodas();
+  return emprestimos.map(paraFormatoDaApi);
 }
 
-export async function criar({ titulo }) {
-  if (typeof titulo !== "string" || titulo.trim().length < 3) {
-    throw new ErroDeValidacao("O título deve ter ao menos 3 caracteres.");
-  }
-  const novaTarefa = { titulo: titulo.trim(), concluida: false };
-  const insertedId = await model.inserir(novaTarefa);
-  return paraFormatoDaApi({ _id: insertedId, ...novaTarefa });
+export async function listarPorID(id) {
+  const emprestimo = await model.buscarPorId((emprestimo) => emprestimo.id === id)
+
+  return emprestimo.paraFormatoDaApi();
+}
+
+export async function listarEmprestimosPorLeitor(idLeitor) {
+  const emprestimos = await model.buscarPorLeitor(idLeitor);
+  return emprestimos.map(paraFormatoDaApi);
+}
+
+export async function adicionar(emprestimo) {
+  const novoEmprestimo = await model.inserir(emprestimo);
+  const insertedId = await model.inserir(novoEmprestimo);
+  return paraFormatoDaApi({ _id: insertedId, ...novoEmprestimo });
+}
+
+export async function devolver(id) {
+  const emprestimo = await model.buscarPorId(id);
+  emprestimo.devolvido = true;
+  model.atualizar(id, emprestimo);
+  return emprestimo.paraFormatoDaApi();
 }
