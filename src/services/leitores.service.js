@@ -37,6 +37,9 @@ export async function adicionar(leitor) {
 }
 
 export async function atualizar(id, campos) {
+  console.log(`id: ${id}`)
+  console.log(`campos: ${campos}`)
+
   const leitor = await model.buscarPorId(id);
 
   if (leitor) {
