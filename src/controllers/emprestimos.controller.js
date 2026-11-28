@@ -27,7 +27,7 @@ const buscarEmprestimosPorID = async (req, res) => {
 
 const buscarEmprestimosPorLeitor = async (req, res) => {
     try {
-        const emprestimosLeitor = service.listarEmprestimosPorLeitor(req.params.idLeitor)
+        const emprestimosLeitor = await service.listarEmprestimosPorLeitor(req.params.idLeitor)
         console.log('Buscando Emprestimos por Leitor...')
         res.json(emprestimosLeitor)
     } catch (erro) {
@@ -37,9 +37,9 @@ const buscarEmprestimosPorLeitor = async (req, res) => {
 }
 
 //post
-const adicionarEmprestimo = (req, res) => {
+const adicionarEmprestimo = async (req, res) => {
     try {
-        const emprestimo = service.adicionar(req.body)
+        const emprestimo = await service.adicionar(req.body)
         console.log('Adicionando Emprestimos...')
         res.status(201).json(emprestimo)
     } catch (erro) {
@@ -54,9 +54,9 @@ const adicionarEmprestimo = (req, res) => {
 }
 
 //devolver
-const devolverEmprestimo = (req, res) => {
+const devolverEmprestimo = async (req, res) => {
     try {
-        const emprestimo = service.devolver(req.params.id)
+        const emprestimo = await service.devolver(req.params.id)
         console.log('Devolvendo Emprestimo...')
         res.status(200).json(emprestimo)
     } catch (erro) {
