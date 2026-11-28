@@ -1,9 +1,9 @@
 // (find, insertOne, updateOne, deleteOne...). O service chama estas funções e cuida das regras de negócio.
 import { ObjectId } from "mongodb";
-import { obterBanco } from "../config/database";
+import { obterBanco } from "../config/database.js";
 
 function colecao() {
-  return obterBanco().collection("livros");
+  return obterBanco().collection("leitores");
 }
 
 export async function buscarTodas() {
@@ -19,8 +19,8 @@ export async function buscarPorId(id) {
   return colecao().findOne({ _id: new ObjectId(id) });
 }
 
-export async function inserir(livro) {
-  const resultado = await colecao().insertOne(livro);
+export async function inserir(leitor) {
+  const resultado = await colecao().insertOne(leitor);
   return resultado.insertedId;
 }
 

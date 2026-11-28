@@ -1,88 +1,68 @@
-const emprestimos = [];
+import * as service from '../services/emprestimos.service.js';
+import { ErroDeValidacao } from '../services/emprestimos.service.js';
 
 //get
-const buscarEmprestimos = (req, res) => {
-    console.log('Buscando Emprestimos...')
-
-    res.json(emprestimos)
+const buscarEmprestimos = async (req, res) => {
+    try {
+        const emprestimos = await service.listar()
+        res.json(emprestimos)
+    } catch (erro) {
+        console.error(erro)
+        res.status(500).json({ error: 'Erro ao buscar os emprestimos!' })
+    }
 }
 
 //get com id 
-const buscarEmprestimosPorID = (req, res) => {
+const buscarEmprestimosPorID = async (req, res) => {
+    try {
+        const emprestimo = await service.listarPorID(req.params.id)
+        console.log('Buscando Emprestimos por ID...')
 
-    const { id } = req.params
-    const idNumber = parseInt(id)
-    const emprestimo = emprestimos.find((emprestimo) => emprestimo.id === idNumber)
-
-    console.log('Buscando Emprestimos por ID...')
-    if (emprestimo) {
         res.json(emprestimo)
-    } else {
-        res.status(404).send('Esse emprestimo não existe!')
+    } catch (erro) {
+        console.error(erro)
+        res.status(500).json({ error: 'Erro ao buscar o emprestimo por ID!' })
     }
 }
 
-const buscarEmprestimosPorLeitor = (req, res) => {
-    const idLeitor = req.params.id
-    const idLeitorNumber = parseInt(idLeitor)
-    const emprestimosLeitor = emprestimos.filter((emprestimo) => emprestimo.leitor === idLeitorNumber)
-
-    console.log('Buscando Emprestimos por Leitor...')
-    res.json(emprestimosLeitor)
+const buscarEmprestimosPorLeitor = async (req, res) => {
+    try {
+        const emprestimosLeitor = await service.listarEmprestimosPorLeitor(req.params.idLeitor)
+        console.log('Buscando Emprestimos por Leitor...')
+        res.json(emprestimosLeitor)
+    } catch (erro) {
+        console.error(erro)
+        res.status(500).json({ error: 'Erro ao buscar os emprestimos por Leitor!' })
+    }
 }
 
 //post
-const adicionarEmprestimo = (req, res) => {
-    const { id, dataEmprestimo, dataDevolucao, livro, leitor } = req.body
+const adicionarEmprestimo = async (req, res) => {
+    try {
+        const emprestimo = await service.adicionar(req.body)
+        console.log('Adicionando Emprestimos...')
+        res.status(201).json(emprestimo)
+    } catch (erro) {
+        if (erro instanceof ErroDeValidacao) {
+            res.status(422).json({ error: erro.message })
+        } else {
+            console.error(erro)
+            res.status(500).json({ error: 'Erro ao adicionar o emprestimo!' })
+        }
 
-    if (!id || !dataEmprestimo || !dataDevolucao || !livro || !leitor) {
-        res.status(422).json({
-            error: true,
-            message: "Dados Inválidos!"
-        })
-        return
     }
-
-    const emprestimo = {
-        id, dataEmprestimo, dataDevolucao, livro, leitor, devolvido: false
-    }
-
-    emprestimos.push(emprestimo)
-
-    if (emprestimo) {
-        res.status(201).json({
-            error: false,
-            message: "Emprestimo Adicionado!",
-            emprestimo: emprestimo
-        })
-    } else {
-        res.status(422).json({
-            error: true,
-            message: "Dados Inválidos!"
-        })
-    }
-
 }
 
 //devolver
-const devolverEmprestimo = (req, res) => {
-
-    const { id } = req.params
-    const idNumber = parseInt(id)
-    const emprestimo = emprestimos.find((emprestimo) => emprestimo.id === idNumber)
-
-    if (emprestimo) {
-        emprestimo.devolvido = true
-        res.json({
-            error: false,
-            message: "Emprestimo devolvido!"
-        })
-    } else {
-        res.status(404).json({
-            error: true,
-            message: "Emprestimo não encontrado!"
-        })
+const devolverEmprestimo = async (req, res) => {
+    try {
+        const emprestimo = await service.devolver(req.params.id)
+        console.log('Devolvendo Emprestimo...')
+        res.status(200).json(emprestimo)
+    } catch (erro) {
+        console.error(erro)
+        res.status(500).json({ error: 'Erro ao devolver o emprestimo!' })
     }
 }
 
-export { buscarEmprestimos, buscarEmprestimosPorID, buscarEmprestimosPorLeitor, adicionarEmprestimo, devolverEmprestimo, emprestimos }
+export { buscarEmprestimos, buscarEmprestimosPorID, buscarEmprestimosPorLeitor, adicionarEmprestimo, devolverEmprestimo }
