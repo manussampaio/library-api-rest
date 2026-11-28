@@ -1,122 +1,77 @@
-const leitores = [];
+import * as service from '../services/leitores.service.js';
+import { ErroDeValidacao } from '../services/leitores.service.js';
 
 //get
-const buscarLeitores = (req, res) => {
-  console.log("Buscando Leitores...");
-
-  res.json(leitores);
-};
-
-//get com id
-const buscarLeitoresPorID = (req, res) => {
-  const { id } = req.params;
-  const idNumber = parseInt(id);
-  const leitor = leitores.find((leitor) => leitor.id === idNumber);
-
-  console.log("Buscando Leitores por ID...");
-  if (leitor) {
-    res.json(leitor);
-  } else {
-    res.status(404).send("Esse leitor não existe!");
+const buscarLeitores = async (req, res) => {
+  try {
+    const leitores = await service.listar()
+    res.json(leitores)
+  } catch (erro) {
+    console.error(erro)
+    res.status(500).json({ error: 'Erro ao buscar leitores!' })
   }
-};
+}
+
+//get com id 
+const buscarLeitorPorID = async (req, res) => {
+  try {
+    const leitor = await service.listarPorID(req.params.id)
+    console.log('Buscando leitor por ID...')
+
+    res.json(leitor)
+  } catch (erro) {
+    if (erro instanceof ErroDeValidacao) {
+      res.status(404).json({ error: erro.message })
+    } else {
+      console.error(erro)
+      res.status(500).json({ error: 'Erro ao buscar o leitor!' })
+    }
+  }
+}
 
 //post
-const adicionarLeitores = (req, res) => {
-  const { id, nome, email, telefone, endereco } = req.body;
-
-  if (!id || !nome || !email || !telefone || !endereco) {
-    res.status(422).json({
-      error: true,
-      message: "Dados Inválidos!",
-    });
-    return;
+const adicionarLeitor = async (req, res) => {
+  try {
+    const leitor = await service.adicionar(req.body)
+    console.log('Adicionando leitor...')
+    res.status(201).json(leitor)
+  } catch (erro) {
+    console.error(erro)
+    res.status(500).json({ error: 'Erro ao adicionar o leitor!' })
   }
+}
 
-  const leitor = {
-    id,
-    nome,
-    email,
-    telefone,
-    endereco,
-  };
-
-  leitores.push(leitor);
-
-  if (leitor) {
-    res.status(201).json({
-      error: false,
-      message: "Leitor Adicionado!",
-      leitor: leitor,
-    });
-  } else {
-    res.status(422).json({
-      error: true,
-      message: "Dados Inválidos!",
-    });
+//atualizar
+const atualizarLeitor = async (req, res) => {
+  try {
+    const id = req.params.id
+    const campos = req.body
+    const leitorAtualizado = await service.atualizar(id, campos)
+    console.log('Atualizando leitor...')
+    res.status(200).json(leitorAtualizado)
+  } catch (erro) {
+    if (erro instanceof ErroDeValidacao) {
+      res.status(404).json({ error: erro.message })
+    } else {
+      console.error(erro)
+      res.status(500).json({ error: 'Erro ao atualizar o leitor!' })
+    }
   }
-};
+}
 
-//put
-const atualizarLeitores = (req, res) => {
-  const { id } = req.params;
-  const idNumber = parseInt(id);
-  const index = leitores.findIndex((leitor) => leitor.id === idNumber);
-
-  if (index === -1) {
-    return res.status(404).json({
-      error: true,
-      message: "Leitor não encontrado!",
-    });
+const deletarLeitor = async (req, res) => {
+  try {
+    await service.deletar(req.params.id)
+    console.log('Deletando leitor...')
+    res.status(200).json({ message: "Leitor deletado com sucesso!" })
+  } catch (erro) {
+    if (erro instanceof ErroDeValidacao) {
+      res.status(404).json({ error: erro.message })
+    } else {
+      console.error(erro)
+      res.status(500).json({ error: 'Erro ao deletar o leitor!' })
+    }
   }
+}
 
-  const leitorAtualizado = {
-    id: id,
-    ...req.body,
-  };
-
-  leitores[index] = leitorAtualizado;
-
-  console.log("Leitor atualizado com sucesso!");
-  if (leitorAtualizado) {
-    res.json({
-      error: false,
-      message: "Leitor atualizado com sucesso!",
-      leitor: leitorAtualizado,
-    });
-  } else {
-    res.json({
-      error: true,
-      message: "Alteração NÃO realizada!",
-    });
-  }
-};
-
-//delete
-const deletarLeitor = (req, res) => {
-  const { id } = req.params;
-  const idNumber = parseInt(id);
-  const index = leitores.findIndex((leitor) => leitor.id === idNumber);
-
-  if (index !== -1) {
-    leitores.splice(index, 1);
-    res.json({
-      error: false,
-      message: "Leitor deletado!",
-    });
-  } else {
-    res.json({
-      error: true,
-      message: "Leitor NÃO deletado!",
-    });
-  }
-};
-
-export {
-  buscarLeitores,
-  buscarLeitoresPorID,
-  adicionarLeitores,
-  atualizarLeitores,
-  deletarLeitor,
-  leitores,
-};
+export { buscarLeitores, buscarLeitorPorID, adicionarLeitor, atualizarLeitor, deletarLeitor }
