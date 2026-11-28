@@ -1,215 +1,218 @@
-# api-biblioteca
+# Library API REST
 
-API REST para gerenciamento de uma biblioteca e seus empréstimos de livros (Tema 2), construída com [Express](https://expressjs.com/) e JavaScript.
+API REST para gerenciamento de uma biblioteca, seus leitores e empréstimos de livros, desenvolvida com **Node.js**, **Express** e **MongoDB**.
 
-Os dados são armazenados em memória, em arrays, e por isso são perdidos quando o servidor é reiniciado.
+O projeto utiliza uma arquitetura em camadas, separando as responsabilidades de rotas, controllers, services, models e middlewares. Os dados são armazenados em um banco de dados MongoDB.
 
 ## Requisitos
 
 - [Node.js](https://nodejs.org/)
 - npm
+- [Docker](https://www.docker.com/)
+- Docker Compose (se utilizado na configuração do ambiente)
 
 ## Instalação
 
-```bash
+Clone o repositório:
+```
+git clone <URL_DO_REPOSITORIO>
+```
+
+Entre na pasta do projeto:
+```
+cd library-api-rest
+```
+
+Instale as dependências:
+```
 npm install
 ```
 
 ## Execução
 
-```bash
-node  ./src/server.js
+Para iniciar o projeto em modo de desenvolvimento:
+```
+npm run dev
 ```
 
-O servidor sobe na porta **3333**:
+Esse comando inicia o container do MongoDB e, em seguida, executa o servidor Node.js.
 
+Para executar diretamente:
 ```
-API em http://localhost:3333
+npm start
+```
+
+O servidor fica disponível na porta **3333**:
+```
+http://localhost:3333
 ```
 
 ## Estrutura do projeto
-
 ```
 library-api-rest/
 ├── src/
-│   ├── app.js                           # Configura o Express (middlewares e rotas)
-│   ├── server.js                        # Inicia o servidor HTTP na porta 3333
-│   ├── routes/
-│   │   ├── livros.route.js              # Define as rotas de /livros
-│   │   ├── leitores.route.js            # Define as rotas de /leitores
-│   │   └── emprestimos.route.js         # Define as rotas de /emprestimos
+│   ├── config/
+│   │   └── database.js
 │   ├── controllers/
-│   │   ├── livros.controller.js         # Trata requisição e resposta de livros
-│   │   ├── leitores.controller.js       # Trata requisição e resposta de leitores
-│   │   └── emprestimos.controller.js    # Trata requisição e resposta de empréstimos
-│   └── middlewares/
-│       ├── middleware.livros.js         # Verificações relacionadas aos livros
-│       └── middleware.emprestimo.js     # Verificações relacionadas aos empréstimos
+│   │   ├── livros.controller.js
+│   │   ├── leitores.controller.js
+│   │   ├── emprestimos.controller.js
+│   │   └── editoras.controller.js
+│   ├── middlewares/
+│   │   ├── middleware.livros.js
+│   │   └── middleware.emprestimo.js
+│   ├── models/
+│   │   ├── livros.model.js
+│   │   ├── leitores.model.js
+│   │   ├── emprestimos.model.js
+│   │   └── editoras.model.js
+│   ├── routes/
+│   │   ├── livros.route.js
+│   │   ├── leitores.route.js
+│   │   ├── emprestimos.route.js
+│   │   └── editoras.route.js
+│   ├── services/
+│   │   ├── livros.service.js
+│   │   ├── leitores.service.js
+│   │   ├── emprestimos.service.js
+│   │   └── editoras.service.js
+│   ├── app.js
+│   └── server.js
 ├── .gitignore
+├── README.md
 ├── package.json
 └── package-lock.json
 ```
 
+### Organização das camadas
+
+| Camada        | Responsabilidade                                         |
+| ------------- | -------------------------------------------------------- |
+| `config`      | Configuração e conexão com o MongoDB.                    |
+| `routes`      | Definição dos endpoints da API.                          |
+| `controllers` | Recebimento das requisições e envio das respostas HTTP.  |
+| `services`    | Regras de negócio e validações.                          |
+| `models`      | Operações de comunicação com o banco de dados.           |
+| `middlewares` | Verificações executadas antes de determinadas operações. |
+
 ## Entidades
 
-- **Livros:** cadastro e gerenciamento dos livros.
-- **Usuários:** cadastro e gerenciamento dos usuários.
-- **Empréstimos:** registro e devolução de livros.
+- **Livros:** cadastro e gerenciamento dos livros disponíveis na biblioteca.
+- **Leitores:** cadastro e gerenciamento dos leitores.
+- **Empréstimos:** registro, consulta e devolução de livros.
+- **Editoras:** cadastro e gerenciamento das editoras.
 
 ## Regras de negócio
 
-Implementadas como middlewares:
+As verificações relacionadas aos empréstimos são implementadas por meio de middlewares.
 
-| Middleware                       | Regra                                                           |
-| -------------------------------- | --------------------------------------------------------------- |
-| `verificarExemplarDisponivel`    | Só é possível emprestar um livro se houver exemplar disponível  |
-| `verificarQuantidadeEmprestimos` | Cada usuário pode ter no máximo 3 empréstimos ativos            |
-| `verificarAtraso`                | Usuários com empréstimos atrasados não podem pegar novos livros |
+| Middleware                       | Regra                                                            |
+| -------------------------------- | ---------------------------------------------------------------- |
+| `verificarExemplarDisponivel`    | Verifica se há exemplares disponíveis para empréstimo.           |
+| `verificarQuantidadeEmprestimos` | Limita a quantidade de empréstimos ativos por leitor a 3.        |
+| `verificarAtraso`                | Impede novos empréstimos para leitores com devoluções atrasadas. |
 
 ## Endpoints
 
 Base URL: `http://localhost:3333`
 
+Todas as requisições que enviam dados devem utilizar o formato `application/json`.
+
 ### Livros
 
-#### `GET /livros`
+| Método | Endpoint      | Descrição                      |
+| ------ | ------------- | ------------------------------ |
+| GET    | `/livros`     | Lista todos os livros.         |
+| GET    | `/livros/:id` | Busca um livro pelo ID.        |
+| POST   | `/livros`     | Cadastra um novo livro.        |
+| PUT    | `/livros/:id` | Atualiza os dados de um livro. |
+| DELETE | `/livros/:id` | Remove um livro.               |
 
-Retorna a lista de todos os livros.
+### Leitores
 
-**Resposta** – `200 OK`
-
-```json
-[
-  {
-    "id": 1,
-    "titulo": "Dom Casmurro",
-    "autor": "Machado de Assis",
-    "exemplares": 3
-  }
-]
-```
-
-#### `POST /livros`
-
-Cadastra um novo livro.
-
-**Corpo da requisição** (`application/json`):
-
-| Campo        | Tipo   | Obrigatório | Regras |
-| ------------ | ------ | ----------- | ------ |
-| `titulo`     | string | sim         | ...    |
-| `autor`      | string | sim         | ...    |
-| `exemplares` | number | sim         | ...    |
-
-**Resposta de sucesso** – `201 Created`
-
-#### `PUT /livros/:id`
-
-Atualiza os dados de um livro.
-
-#### `DELETE /livros/:id`
-
-Remove um livro.
-
-### Usuários
-
-#### `GET /usuarios`
-
-Retorna a lista de todos os usuários.
-
-#### `POST /usuarios`
-
-Cadastra um novo usuário.
-
-| Campo  | Tipo   | Obrigatório | Regras |
-| ------ | ------ | ----------- | ------ |
-| `nome` | string | sim         | ...    |
-
-#### `PUT /usuarios/:id`
-
-Atualiza os dados de um usuário.
-
-#### `DELETE /usuarios/:id`
-
-Remove um usuário.
+| Método | Endpoint        | Descrição                       |
+| ------ | --------------- | ------------------------------- |
+| GET    | `/leitores`     | Lista todos os leitores.        |
+| GET    | `/leitores/:id` | Busca um leitor pelo ID.        |
+| POST   | `/leitores`     | Cadastra um novo leitor.        |
+| PUT    | `/leitores/:id` | Atualiza os dados de um leitor. |
+| DELETE | `/leitores/:id` | Remove um leitor.               |
 
 ### Empréstimos
 
-#### `GET /emprestimos`
+| Método | Endpoint                  | Descrição                              |
+| ------ | ------------------------- | -------------------------------------- |
+| GET    | `/emprestimos`            | Lista todos os empréstimos.            |
+| GET    | `/emprestimos/:id`        | Busca um empréstimo pelo ID.           |
+| GET    | `/emprestimos/leitor/:id` | Lista os empréstimos de um leitor.     |
+| POST   | `/emprestimos`            | Registra um novo empréstimo.           |
+| PUT    | `/emprestimos/:id`        | Registra a devolução de um empréstimo. |
 
-Consulta os empréstimos registrados.
+O cadastro de empréstimos passa pelos middlewares de verificação de atraso, quantidade de empréstimos ativos e disponibilidade de exemplares.
 
-#### `POST /emprestimos`
+### Editoras
 
-Registra um empréstimo. Passa pelas verificações de atraso, de quantidade de empréstimos e de exemplar disponível.
-
-**Resposta de erro** – `400 Bad Request`
-
-```json
-{ "error": "Mensagem do erro." }
-```
-
-#### `PUT /emprestimos/:id/devolucao`
-
-Registra a devolução de um livro.
-
-#### `GET /livros/disponiveis`
-
-Lista os livros com exemplares disponíveis.
-
-#### `GET /emprestimos/atrasados`
-
-Lista os empréstimos atrasados.
+| Método | Endpoint        | Descrição                        |
+| ------ | --------------- | -------------------------------- |
+| GET    | `/editoras`     | Lista todas as editoras.         |
+| GET    | `/editoras/:id` | Busca uma editora pelo ID.       |
+| POST   | `/editoras`     | Cadastra uma nova editora.       |
+| PUT    | `/editoras/:id` | Atualiza os dados de uma editora. |
+| DELETE | `/editoras/:id` | Remove uma editora.              |
 
 ## Modelo de dados
 
-Livro:
+### Livro
 
-| Campo           | Tipo   | Descrição                  |
-| --------------- | ------ | -------------------------- |
-| `id`            | number | Identificador do livro     |
-| `titulo`        | string | Título do livro            |
-| `anoPublicacao` | number | Ano de publicação do livro |
-| `categoria`     | string | Categoria do livro         |
-| `autor`         | string | Autor do livro             |
-| `exemplares`    | number | Quantidade de exemplares   |
+| Campo        | Tipo     | Descrição                             |
+| ------------ | -------- | ------------------------------------- |
+| `_id`        | ObjectId | Identificador do livro no MongoDB.    |
+| `titulo`     | string   | Título do livro.                      |
+| `autor`      | string   | Autor do livro.                       |
+| `editora`    | string   | Editora responsável pela publicação.  |
+| `exemplares` | number   | Quantidade de exemplares disponíveis. |
 
-Leitor:
+### Leitor
 
-| Campo      | Tipo   | Descrição               |
-| ---------- | ------ | ----------------------- |
-| `id`       | number | Identificador do leitor |
-| `nome`     | string | Nome do leitor          |
-| `email`    | string | E-mail do leitor        |
-| `telefone` | string | Telefone do leitor      |
-| `endereco` | string | Endereço do leitor      |
+| Campo      | Tipo     | Descrição                           |
+| ---------- | -------- | ----------------------------------- |
+| `_id`      | ObjectId | Identificador do leitor no MongoDB. |
+| `nome`     | string   | Nome do leitor.                     |
+| `endereco` | string   | Endereço do leitor.                 |
+| `telefone` | string   | Telefone do leitor.                 |
 
-Empréstimo:
+### Empréstimo
 
-| Campo            | Tipo   | Descrição                   |
-| ---------------- | ------ | --------------------------- |
-| `id`             | number | Identificador do empréstimo |
-| `dataEmprestimo` | string | Data do empréstimo          |
-| `dataDevolucao`  | string | Data de devolução           |
-| `livro`          | string | Livro emprestado            |
-| `leitor`         | string | Leitor que pegou o livro    |
+| Campo            | Tipo     | Descrição                               |
+| ---------------- | -------- | --------------------------------------- |
+| `_id`            | ObjectId | Identificador do empréstimo no MongoDB. |
+| `livro`          | ObjectId | Identificador do livro emprestado.      |
+| `leitor`         | ObjectId | Identificador do leitor responsável.    |
+| `dataEmprestimo` | string   | Data em que o empréstimo foi realizado. |
+| `dataDevolucao`  | string   | Data prevista para devolução.           |
+| `devolvido`      | boolean  | Indica se o livro já foi devolvido.     |
 
-Todos os campos são obrigatórios na criação. Se algum estiver ausente, a API responde `422 Unprocessable Entity`:
+### Editora
 
-```json
-{ "error": true, "message": "Dados Inválidos!" }
-```
+| Campo      | Tipo     | Descrição                                |
+| ---------- | -------- | ---------------------------------------- |
+| `_id`      | ObjectId | Identificador da editora no MongoDB.     |
+| `nome`     | string   | Nome da editora.                         |
+| `email`    | string   | E-mail de contato da editora.            |
+| `telefone` | string   | Telefone de contato da editora.          |
+| `cidade`   | string   | Cidade onde a editora está localizada.   |
 
-## Dependências
+## Dependências principais
 
-| Pacote    | Uso                         |
-| --------- | --------------------------- |
-| `express` | Framework HTTP e roteamento |
+| Pacote    | Utilização                                              |
+| --------- | ------------------------------------------------------- |
+| `express` | Framework para criação da API e gerenciamento de rotas. |
+| `mongodb` | Driver para comunicação com o MongoDB.                  |
+| `dotenv`  | Carregamento de variáveis de ambiente.                  |
 
-## Limitações conhecidas
+## Testes
 
-- **Dados em memória:** não há banco de dados, então tudo é perdido ao reiniciar o servidor.
-- **Sem testes automatizados:** a API foi testada manualmente no Postman.
+As requisições da API são realizadas e testadas manualmente utilizando o **Postman**, permitindo verificar os métodos HTTP, respostas e regras de negócio.
 
 ## Feito por
 
