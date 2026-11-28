@@ -1,6 +1,6 @@
 import { Router } from "express";
 import {
-  buscarLivro,
+  buscarLivros,
   buscarLivroPorID,
   adicionarLivro,
   atualizarLivro,
@@ -8,7 +8,7 @@ import {
 } from "../controllers/livros.controller.js";
 const livrosRouter = Router();
 
-livrosRouter.get("/livros", buscarLivro);
+livrosRouter.get("/livros", buscarLivros);
 livrosRouter.get("/livros/:id", buscarLivroPorID);
 livrosRouter.post("/livros", adicionarLivro);
 livrosRouter.put("/livros/:id", atualizarLivro);
