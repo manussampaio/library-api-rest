@@ -25,9 +25,13 @@ export async function listar() {
 }
 
 export async function listarPorID(id) {
-  const emprestimo = await model.buscarPorId((emprestimo) => emprestimo.id === id)
+  const emprestimo = await model.buscarPorId(id)
 
-  return emprestimo.paraFormatoDaApi();
+  if (!emprestimo) {
+    throw new ErroDeValidacao("Empréstimo não encontrado!");
+  }
+
+  return paraFormatoDaApi(emprestimo);
 }
 
 export async function listarEmprestimosPorLeitor(idLeitor) {
@@ -36,14 +40,19 @@ export async function listarEmprestimosPorLeitor(idLeitor) {
 }
 
 export async function adicionar(emprestimo) {
-  const novoEmprestimo = await model.inserir(emprestimo);
+  const novoEmprestimo = emprestimo;
   const insertedId = await model.inserir(novoEmprestimo);
   return paraFormatoDaApi({ _id: insertedId, ...novoEmprestimo });
 }
 
 export async function devolver(id) {
   const emprestimo = await model.buscarPorId(id);
+
+  if (!emprestimo) {
+    throw new ErroDeValidacao("Empréstimo não encontrado!");
+  }
+
   emprestimo.devolvido = true;
-  model.atualizar(id, emprestimo);
-  return emprestimo.paraFormatoDaApi();
+  await model.atualizar(id, emprestimo);
+  return paraFormatoDaApi(emprestimo);
 }
