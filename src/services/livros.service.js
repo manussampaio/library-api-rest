@@ -12,20 +12,56 @@ function paraFormatoDaApi(documento) {
   return {
     id: documento._id.toHexString(),
     titulo: documento.titulo,
-    concluida: documento.concluida,
+    exemplares: documento.exemplares,
+    editora: documento.editora,
+    autor: documento.autor
   };
 }
 
 export async function listar() {
-  const documentos = await model.buscarTodas();
-  return documentos.map(paraFormatoDaApi);
+  const livros = await model.buscarTodas();
+  return livros.map(paraFormatoDaApi);
 }
 
-export async function criar({ titulo }) {
-  if (typeof titulo !== "string" || titulo.trim().length < 3) {
-    throw new ErroDeValidacao("O título deve ter ao menos 3 caracteres.");
+export async function listarPorID(id) {
+  const livros = await model.buscarPorId(id)
+
+  if (!livros) {
+    throw new ErroDeValidacao("Leitor não encontrado!");
   }
-  const novaTarefa = { titulo: titulo.trim(), concluida: false };
-  const insertedId = await model.inserir(novaTarefa);
-  return paraFormatoDaApi({ _id: insertedId, ...novaTarefa });
+
+  return paraFormatoDaApi(livros);
+}
+
+export async function adicionar(livro) {
+  const novoLivro = livro;
+  const insertedId = await model.inserir(novoLivro);
+  return paraFormatoDaApi({ _id: insertedId, ...novoLivro });
+}
+
+export async function atualizar(id, campos) {
+  const livro = await model.buscarPorId(id);
+
+  if (livro) {
+    const atualizado = await model.atualizar(id, campos)
+
+    if (!atualizado) {
+      throw new ErroDeValidacao("Não foi possível atualizar o livro!");
+    }
+
+    const livroAtualizado = await model.buscarPorId(id)
+    return paraFormatoDaApi(livroAtualizado)
+  }
+
+  throw new ErroDeValidacao("Livro não encontrado!");
+}
+
+export async function deletar(id) {
+  const removido = await model.remover(id);
+
+  if (!removido) {
+    throw new ErroDeValidacao("Livro não encontrado ou não foi possível removê-lo.");
+  }
+
+  return { message: "Livro removido com sucesso" };
 }
