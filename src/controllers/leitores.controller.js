@@ -13,7 +13,7 @@ const buscarLeitores = async (req, res) => {
 }
 
 //get com id 
-const buscarLeitorPorID = async (req, res) => {
+const buscarLeitoresPorID = async (req, res) => {
   try {
     const leitor = await service.listarPorID(req.params.id)
     console.log('Buscando leitor por ID...')
@@ -30,7 +30,7 @@ const buscarLeitorPorID = async (req, res) => {
 }
 
 //post
-const adicionarLeitor = async (req, res) => {
+const adicionarLeitores = async (req, res) => {
   try {
     const leitor = await service.adicionar(req.body)
     console.log('Adicionando leitor...')
@@ -42,7 +42,7 @@ const adicionarLeitor = async (req, res) => {
 }
 
 //atualizar
-const atualizarLeitor = async (req, res) => {
+const atualizarLeitores = async (req, res) => {
   try {
     const id = req.params.id
     const campos = req.body
@@ -74,4 +74,4 @@ const deletarLeitor = async (req, res) => {
   }
 }
 
-export { buscarLeitores, buscarLeitorPorID, adicionarLeitor, atualizarLeitor, deletarLeitor }
+export { buscarLeitores, buscarLeitoresPorID, adicionarLeitores, atualizarLeitores, deletarLeitor }
