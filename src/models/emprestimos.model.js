@@ -31,3 +31,9 @@ export async function inserir(emprestimo) {
   return resultado.insertedId;
 }
 
+export async function atualizar(id, emprestimo) {
+  return colecao().updateOne(
+    { _id: new ObjectId(id) },
+    { $set: { devolvido: emprestimo.devolvido } }
+  );
+}
