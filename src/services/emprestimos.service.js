@@ -1,5 +1,6 @@
 //src/services/emprestimos.service.js
 import * as model from "../models/emprestimos.model.js";
+import { ObjectId } from "mongodb";
 
 export class ErroDeValidacao extends Error {
   constructor(mensagem) {
@@ -15,7 +16,8 @@ function paraFormatoDaApi(documento) {
     dataEmprestimo: documento.dataEmprestimo,
     dataDevolucao: documento.dataDevolucao,
     livro: documento.livro,
-    leitor: documento.leitor
+    leitor: documento.leitor,
+    devolvido: documento.devolvido
   };
 }
 
@@ -34,13 +36,17 @@ export async function listarPorID(id) {
   return paraFormatoDaApi(emprestimo);
 }
 
-export async function listarEmprestimosPorLeitor(idLeitor) {
-  const emprestimos = await model.buscarPorLeitor(idLeitor);
+export async function listarEmprestimosPorLeitor(id) {
+  const emprestimos = await model.buscarPorLeitor(id);
   return emprestimos.map(paraFormatoDaApi);
 }
 
 export async function adicionar(emprestimo) {
-  const novoEmprestimo = emprestimo;
+  const novoEmprestimo = {
+    ...emprestimo,
+    leitor: new ObjectId(emprestimo.leitor),
+    livro: new ObjectId(emprestimo.livro)
+  };
   const insertedId = await model.inserir(novoEmprestimo);
   return paraFormatoDaApi({ _id: insertedId, ...novoEmprestimo });
 }

@@ -11,6 +11,7 @@
 // Como ele não é um número sequencial, o service converte `_id` em `id` (string) antes de
 // devolver os dados para a API.
 import { MongoClient } from "mongodb";
+import "dotenv/config";
 
 let client;
 let db;

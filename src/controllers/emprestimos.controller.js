@@ -27,7 +27,7 @@ const buscarEmprestimosPorID = async (req, res) => {
 
 const buscarEmprestimosPorLeitor = async (req, res) => {
     try {
-        const emprestimosLeitor = await service.listarEmprestimosPorLeitor(req.params.idLeitor)
+        const emprestimosLeitor = await service.listarEmprestimosPorLeitor(req.params.id)
         console.log('Buscando Emprestimos por Leitor...')
         res.json(emprestimosLeitor)
     } catch (erro) {
