@@ -1,116 +1,77 @@
-const livros = [];
+import * as service from '../services/livros.service.js';
+import { ErroDeValidacao } from '../services/livros.service.js';
 
 //get
-const buscarLivro = (req, res) => {
-    console.log('Buscando Livros...')
-
-    res.json(livros)
+const buscarLivros = async (req, res) => {
+    try {
+        const livros = await service.listar()
+        res.json(livros)
+    } catch (erro) {
+        console.error(erro)
+        res.status(500).json({ error: 'Erro ao buscar livros!' })
+    }
 }
 
 //get com id 
-const buscarLivroPorID = (req, res) => {
+const buscarLivroPorID = async (req, res) => {
+    try {
+        const livro = await service.listarPorID(req.params.id)
+        console.log('Buscando livro por ID...')
 
-    const { id } = req.params
-    const idNumber = parseInt(id)
-    const livro = livros.find((livro) => livro.id === idNumber)
-
-    console.log('Buscando Livros por ID...')
-    if (livro) {
         res.json(livro)
-    } else {
-        res.status(404).send('Esse livro não existe!')
+    } catch (erro) {
+        if (erro instanceof ErroDeValidacao) {
+            res.status(404).json({ error: erro.message })
+        } else {
+            console.error(erro)
+            res.status(500).json({ error: 'Erro ao buscar o livro!' })
+        }
     }
 }
-
 
 //post
-const adicionarLivro = (req, res) => {
-    const { id, titulo, anoPublicacao, categoria, autor, exemplares } = req.body
-
-    if (!id || !titulo || !anoPublicacao || !categoria || !autor || !exemplares) {
-        res.status(422).json({
-            error: true,
-            message: "Dados Inválidos!"
-        })
-        return
-    }
-
-    const livro = {
-        id, titulo, anoPublicacao, categoria, autor, exemplares
-    }
-
-    livros.push(livro)
-
-    if (livro) {
-        res.status(201).json({
-            error: false,
-            message: "Livro Adicinado!",
-            livro: livro
-        })
-    } else {
-        res.status(422).json({
-            error: true,
-            message: "Dados Inválidos!"
-        })
-    }
-
-}
-
-//put
-const atualizarLivro = (req, res) => {
-
-    const { id } = req.params
-    const idNumber = parseInt(id)
-    const index = livros.findIndex((livro) => livro.id === idNumber)
-
-
-    if (index === -1) {
-        return res.status(404).json({
-            error: true,
-            message: "Livro não encontrado!"
-        })
-    }
-
-    const livroAtualizado = {
-        id: id,
-        ...req.body
-    }
-
-    livros[index] = livroAtualizado
-
-    console.log('Livro atualizado com sucesso!')
-    if (livroAtualizado) {
-        res.json({
-            error: false,
-            message: "Livro atualizado com sucesso!",
-            livro: livroAtualizado
-        })
-    } else {
-        res.json({
-            error: true,
-            message: "Alteração NÃO realizada!"
-        })
+const adicionarLivro = async (req, res) => {
+    try {
+        const livro = await service.adicionar(req.body)
+        console.log('Adicionando livro...')
+        res.status(201).json(livro)
+    } catch (erro) {
+        console.error(erro)
+        res.status(500).json({ error: 'Erro ao adicionar o livro!' })
     }
 }
 
-//delete
-const deletarLivro = (req, res) => {
-    const { id } = req.params
-    const idNumber = parseInt(id)
-    const index = livros.findIndex((livro) => livro.id === idNumber)
-
-    if (index !== -1) {
-        livros.splice(index, 1)
-        res.json({
-            error: false,
-            message: "Livro deletado!"
-        })
-    } else {
-        res.json({
-            error: true,
-            message: "Livro NÃO deletado!"
-        })
+//atualizar
+const atualizarLivro = async (req, res) => {
+    try {
+        const id = req.params.id
+        const campos = req.body
+        const livroAtualizado = await service.atualizar(id, campos)
+        console.log('Atualizando livro...')
+        res.status(200).json(livroAtualizado)
+    } catch (erro) {
+        if (erro instanceof ErroDeValidacao) {
+            res.status(404).json({ error: erro.message })
+        } else {
+            console.error(erro)
+            res.status(500).json({ error: 'Erro ao atualizar o livro!' })
+        }
     }
 }
 
-export { buscarLivro, buscarLivroPorID, adicionarLivro, atualizarLivro, deletarLivro, livros }
+const deletarLivro = async (req, res) => {
+    try {
+        await service.deletar(req.params.id)
+        console.log('Deletando livro...')
+        res.status(200).json({ message: "Livro deletado com sucesso!" })
+    } catch (erro) {
+        if (erro instanceof ErroDeValidacao) {
+            res.status(404).json({ error: erro.message })
+        } else {
+            console.error(erro)
+            res.status(500).json({ error: 'Erro ao deletar o livro!' })
+        }
+    }
+}
+
+export { buscarLivros, buscarLivroPorID, adicionarLivro, atualizarLivro, deletarLivro }
