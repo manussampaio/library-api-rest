@@ -4,9 +4,11 @@ import { emprestimosRouter } from "./routes/emprestimos.route.js";
 import { editorasRouter } from './routes/editoras.route.js';
 
 import express from "express";
+import cors from "cors";
 
 const app = express();
 
+app.use(cors({ origin: 'http://localhost:5173' }))
 app.use(express.json());
 
 app.use("/", livrosRouter);
