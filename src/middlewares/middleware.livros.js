@@ -14,8 +14,9 @@ async function verificarExemplarDisponivel(req, res, next) {
   const todos = await emprestimosModel.buscarTodas()
 
   const emprestimosAbertos = todos.filter(
-    (e) => e.livro === livro && !e.devolvido
+    (e) => String(e.livro) === String(livro) && !e.devolvido
   ).length;
+
 
   if (emprestimosAbertos >= livroEncontrado.exemplares) {
     return res.status(422).json({
